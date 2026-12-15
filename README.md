@@ -92,14 +92,15 @@ publie l'archive dans une **release GitHub** (pré-release tant que `experimenta
    ```
 3. Récupérer `cicada_qgis-<version>.zip` dans la release GitHub.
 4. Sur https://plugins.qgis.org/plugins/add/ (première fois) ou depuis la page de l'extension
-   (versions suivantes), se connecter avec un **compte OSGeo** (https://www.osgeo.org/community/getting-started-osgeo/osgeo_userid/)
-   et déposer l'archive.
+   (versions suivantes), se connecter par **« Sign in with GitHub »** (GitLab et Google sont
+   aussi acceptés ; un compte OSGeo n'est pas nécessaire) et déposer l'archive.
 5. Un membre de l'équipe QGIS approuve la version ; tant que l'extension est
    `experimental=True`, elle n'apparaît qu'aux personnes qui affichent les extensions
    expérimentales (*Extensions › Paramètres*). Passer `experimental=False` une fois éprouvée.
 
-Le compte OSGeo qui fait le premier dépôt devient propriétaire de l'extension : en utiliser
-un de la structure (ou ajouter d'autres propriétaires ensuite depuis la page de l'extension).
+Le compte qui fait le premier dépôt devient propriétaire de l'extension : de préférence un
+compte GitHub membre de l'organisation RNF-SI ; d'autres propriétaires peuvent être ajoutés
+ensuite depuis la page de l'extension.
 
 ## Licence
 
