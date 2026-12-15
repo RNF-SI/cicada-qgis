@@ -4,10 +4,11 @@ qgisMinimumVersion=4.0
 qgisMaximumVersion=4.99
 description=Load the sites and management plans of a CICADA instance (protected areas management) into QGIS, with the user's own access rights.
 about=CICADA is the web application of Réserves Naturelles de France and the Conservatoires d'espaces naturels for protected areas management plans. This plugin signs in to a CICADA instance (CICADA account, GeoNature/UsersHub account or identity provider such as Keycloak, depending on the instance) and loads, read-only, the layers the user may see in the application: sites, plan perimeter, conservation issues, planned and achieved footprints of actions. / Charge dans QGIS les sites et plans de gestion d'une instance CICADA, selon les droits de l'utilisateur. Requires CICADA with the /api/sig/ API (contract version 1).
-version=0.1.0
+version=0.1.1
 author=Réserves Naturelles de France
 email=si@rnfrance.org
 changelog=
+    0.1.1 — Déconnexion : un échec de révocation du jeton est consigné au lieu d'être ignoré (analyse Bandit).
     0.1.0 — Première version : connexion (CICADA, GeoNature, fournisseur d'identité), parcours site → plan → couches à cocher, charte graphique CICADA.
 tags=protected areas,nature conservation,management plan,france,reserves naturelles,cicada,geonature
 homepage=https://github.com/RNF-SI/cicada-qgis

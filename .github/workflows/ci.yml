@@ -19,9 +19,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pytest ruff
+      - run: pip install pytest ruff bandit
       - run: ruff check --select E,F,I --line-length 120 cicada_qgis tests scripts
       - run: pytest -q
+      # Même analyse que l'onglet « Bandit Security Analysis » de plugins.qgis.org.
+      - run: bandit -r cicada_qgis
 
   qt6:
     # Même contrôle que plugins.qgis.org à chaque envoi (onglet « Qt6 Check ») :

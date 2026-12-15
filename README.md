@@ -71,7 +71,7 @@ Le code est découpé en deux :
 
 À chaque push, `.github/workflows/ci.yml` :
 
-- lance les tests et le lint ;
+- lance les tests, le lint et **Bandit** (la même analyse de sécurité que le dépôt officiel) ;
 - passe l'extension au **pyqgis4-checker** (`ghcr.io/qgis/pyqgis4-checker`), le même contrôle
   Qt 6 que le dépôt officiel fait à chaque envoi (informatif : journal joint au run) ;
 - construit l'archive (`scripts/package.sh`) et la contrôle avec `scripts/verifier_paquet.py`,

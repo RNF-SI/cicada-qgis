@@ -191,3 +191,17 @@ def test_receveur_erreur_et_arret():
     fil.start()
     fil.join(3)
     assert not fil.is_alive()
+
+
+def test_deconnexion_locale_meme_si_cicada_est_injoignable(caplog):
+    serveur = FauxServeur({('POST', '/api/auth/login/'): [connexion()]})
+    session = Session('http://localhost:8000', serveur)
+    session.connexion_locale('a', 'b')
+
+    def injoignable(*args):
+        raise OSError('réseau coupé')
+
+    session._transport = injoignable
+    session.deconnexion()
+    assert not session.connectee and session.acces is None
+    assert 'jeton non révoqué' in caplog.text

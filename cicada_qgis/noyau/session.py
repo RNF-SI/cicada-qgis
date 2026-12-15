@@ -12,9 +12,12 @@ Les trois modes de connexion de CICADA aboutissent aux mêmes jetons :
   boucle locale, échangé avec le vérificateur PKCE (`POST /api/auth/oidc/ticket/`).
 """
 import json
+import logging
 from urllib.parse import urlencode, urlsplit
 
 from . import jetons
+
+journal = logging.getLogger(__name__)
 
 #: Version du contrat `/api/sig/` que cette extension sait lire.
 VERSION_CONTRAT = 1
@@ -158,11 +161,14 @@ class Session:
             self._nouveau_rafraichissement(contenu['refresh'])
 
     def deconnexion(self):
+        """Révoque le jeton chez CICADA si possible ; on se déconnecte localement quoi qu'il arrive."""
         if self.rafraichissement:
             try:
-                self._appel('POST', '/api/auth/logout/', {'refresh': self.rafraichissement})
-            except Exception:  # noqa: BLE001 — se déconnecter localement quoi qu'il arrive
-                pass
+                statut, _contenu = self._appel('POST', '/api/auth/logout/', {'refresh': self.rafraichissement})
+                if not 200 <= statut < 300:
+                    journal.warning("Déconnexion : CICADA n'a pas révoqué le jeton (HTTP %s).", statut)
+            except (ErreurCicada, OSError, RuntimeError, ValueError) as exc:
+                journal.warning("Déconnexion : CICADA injoignable, jeton non révoqué (%s).", exc)
         self.acces = self.utilisateur = self.fournisseur = None
         self._nouveau_rafraichissement(None)
 
