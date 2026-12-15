@@ -67,14 +67,39 @@ Le code est découpé en deux :
 
 ## Publication sur plugins.qgis.org
 
-```bash
-scripts/package.sh   # → dist/cicada_qgis-<version>.zip
-```
+### Ce que vérifie la CI
 
-Avant le premier dépôt : renseigner `email` dans `metadata.txt` (adresse de contact
-réelle, exigée par le dépôt officiel), vérifier `homepage` / `tracker` / `repository`
-(dépôt public), puis déposer l'archive sur https://plugins.qgis.org/plugins/add/ avec
-un compte OSGeo. La version passe en `experimental=False` une fois l'extension éprouvée.
+À chaque push, `.github/workflows/ci.yml` :
+
+- lance les tests et le lint ;
+- passe l'extension au **pyqgis4-checker** (`ghcr.io/qgis/pyqgis4-checker`), le même contrôle
+  Qt 6 que le dépôt officiel fait à chaque envoi (informatif : journal joint au run) ;
+- construit l'archive (`scripts/package.sh`) et la contrôle avec `scripts/verifier_paquet.py`,
+  qui reprend les règles de validation du dépôt : dossier racine, `metadata.txt`,
+  `__init__.py`, `LICENSE`, métadonnées obligatoires, `qgisMaximumVersion` ≥ 4.0 pour être
+  listée « QGIS 4 Ready » (`supportsQt6` n'est plus lu), aucun fichier compilé.
+
+Sur un tag `v<version>`, elle vérifie que le tag correspond à `version=` de `metadata.txt` et
+publie l'archive dans une **release GitHub** (pré-release tant que `experimental=True`).
+
+### Publier une version
+
+1. Mettre à jour `version=` et `changelog=` dans `cicada_qgis/metadata.txt` (une version ne
+   peut être déposée qu'une fois).
+2. Committer, puis taguer et pousser :
+   ```bash
+   git tag v0.1.0 && git push origin main v0.1.0
+   ```
+3. Récupérer `cicada_qgis-<version>.zip` dans la release GitHub.
+4. Sur https://plugins.qgis.org/plugins/add/ (première fois) ou depuis la page de l'extension
+   (versions suivantes), se connecter avec un **compte OSGeo** (https://www.osgeo.org/community/getting-started-osgeo/osgeo_userid/)
+   et déposer l'archive.
+5. Un membre de l'équipe QGIS approuve la version ; tant que l'extension est
+   `experimental=True`, elle n'apparaît qu'aux personnes qui affichent les extensions
+   expérimentales (*Extensions › Paramètres*). Passer `experimental=False` une fois éprouvée.
+
+Le compte OSGeo qui fait le premier dépôt devient propriétaire de l'extension : en utiliser
+un de la structure (ou ajouter d'autres propriétaires ensuite depuis la page de l'extension).
 
 ## Licence
 

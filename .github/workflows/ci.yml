@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests et lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest ruff
+      - run: ruff check --select E,F,I --line-length 120 cicada_qgis tests scripts
+      - run: pytest -q
+
+  qt6:
+    # Même contrôle que plugins.qgis.org à chaque envoi (onglet « Qt6 Check ») :
+    # informatif, il ne bloque pas la publication — le journal est joint au run.
+    name: PyQGIS 4 / Qt 6 (pyqgis4-checker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Contrôle Qt 6
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --workdir /workspace/ \
+            -v "$PWD/cicada_qgis:/workspace/" -v "$PWD:/sortie" \
+            ghcr.io/qgis/pyqgis4-checker:main-ubuntu \
+            pyqt5_to_pyqt6.py --dry_run --logfile /sortie/pyqt6_checker.log .
+          cat pyqt6_checker.log || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pyqt6-checker
+          path: pyqt6_checker.log
+          if-no-files-found: ignore
+
+  paquet:
+    name: Paquet plugins.qgis.org
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # publication de la release sur un tag
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'archive
+        id: zip
+        run: echo "chemin=$(scripts/package.sh)" >> "$GITHUB_OUTPUT"
+      - name: Vérifier les règles de validation
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            python3 scripts/verifier_paquet.py "${{ steps.zip.outputs.chemin }}" --tag "$GITHUB_REF_NAME"
+          else
+            python3 scripts/verifier_paquet.py "${{ steps.zip.outputs.chemin }}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cicada_qgis
+          path: dist/*.zip
+      - name: Release GitHub (tag v*)
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="$(sed -n '/^changelog=/,/^[a-zA-Z]*=/p' cicada_qgis/metadata.txt | sed '1d;$d' | sed 's/^ *//')"
+          gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --notes "$notes" \
+            $(grep -q '^experimental=True' cicada_qgis/metadata.txt && echo --prerelease)
