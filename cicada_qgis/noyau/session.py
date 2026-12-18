@@ -23,6 +23,14 @@ journal = logging.getLogger(__name__)
 VERSION_CONTRAT = 1
 
 
+def fournisseurs_utilisables(mode):
+    """Vrai si l'instance sait remettre la connexion d'un fournisseur à une application installée.
+
+    Une instance plus ancienne ignore la demande de l'extension et fait une connexion
+    web ordinaire : le navigateur reste sur CICADA et l'extension n'est jamais prévenue."""
+    return bool((mode or {}).get('connexion_application'))
+
+
 class ErreurCicada(Exception):
     def __init__(self, message, statut=None, code=None):
         super().__init__(message)

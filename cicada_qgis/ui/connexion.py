@@ -15,7 +15,7 @@ from qgis.PyQt.QtWidgets import (
 
 from ..noyau import pkce
 from ..noyau.boucle_locale import Receveur
-from ..noyau.session import ErreurCicada
+from ..noyau.session import ErreurCicada, fournisseurs_utilisables
 from . import charte
 from .charte import role
 
@@ -73,10 +73,20 @@ class DialogueConnexion(QDialog):
         mode = session.mode()
         self.mode = mode.get('mode')
 
+        utilisables = fournisseurs_utilisables(mode)
         for fournisseur in mode.get('fournisseurs') or ():
             bouton = role(QPushButton(f"Se connecter avec {fournisseur['libelle']}"), 'primaire')
             bouton.clicked.connect(lambda _=False, code=fournisseur['code']: self._par_fournisseur(code))
+            bouton.setEnabled(utilisables)
             mise_en_page.addWidget(bouton)
+        if mode.get('fournisseurs') and not utilisables:
+            alerte = role(QLabel(
+                "Cette instance CICADA ne permet pas encore de se connecter par ce service depuis QGIS : "
+                "elle doit être mise à jour. Prévenez son administrateur."
+                + (" En attendant, utilisez votre identifiant et votre mot de passe."
+                   if mode.get('mot_de_passe', True) else "")), 'erreur')
+            alerte.setWordWrap(True)
+            mise_en_page.addWidget(alerte)
 
         self.identifiant = self.mot_de_passe = None
         if mode.get('mot_de_passe', True):

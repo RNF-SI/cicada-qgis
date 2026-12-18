@@ -9,7 +9,13 @@ import pytest
 
 from cicada_qgis.noyau import geometries, jetons, pkce
 from cicada_qgis.noyau.boucle_locale import Receveur
-from cicada_qgis.noyau.session import ErreurCicada, Session, SessionExpiree, normaliser_url
+from cicada_qgis.noyau.session import (
+    ErreurCicada,
+    Session,
+    SessionExpiree,
+    fournisseurs_utilisables,
+    normaliser_url,
+)
 
 
 def jwt(exp):
@@ -205,3 +211,10 @@ def test_deconnexion_locale_meme_si_cicada_est_injoignable(caplog):
     session.deconnexion()
     assert not session.connectee and session.acces is None
     assert 'jeton non révoqué' in caplog.text
+
+
+def test_fournisseurs_utilisables_seulement_si_l_instance_l_annonce():
+    assert fournisseurs_utilisables({'mode': 'local', 'fournisseurs': [{'code': 'kc'}], 'connexion_application': True})
+    # Instance antérieure : elle ferait une connexion web sans jamais répondre à QGIS.
+    assert not fournisseurs_utilisables({'mode': 'local', 'fournisseurs': [{'code': 'kc'}]})
+    assert not fournisseurs_utilisables(None)
